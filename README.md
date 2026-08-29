@@ -40,20 +40,30 @@ cd pdf_manager
 python3 -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 
-pip install -r requirements.txt
+pip install -e .
 ```
+
+`pip install -e .` installs the four runtime dependencies *and* puts the package
+on the path. `requirements.txt` alone is not enough: the code lives under `src/`,
+so Python would not find it.
 
 ## Usage
 
 ```bash
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
 python -m pdf_manager
 ```
 
-Installing the project also registers a `pdf-manager` command:
+Installing also registers a `pdf-manager` command, which runs the same thing:
 
 ```bash
-pip install .
 pdf-manager
+```
+
+Or without activating the environment at all:
+
+```bash
+./.venv/bin/python -m pdf_manager
 ```
 
 Window size and the folders you last used are remembered between sessions.
@@ -138,7 +148,7 @@ inputs and renders outcomes; it contains no PDF logic.
 ## Development
 
 ```bash
-pip install -r requirements-dev.txt
+pip install -e ".[dev]"
 
 pytest                # 224 tests
 ruff check src tests  # linting
