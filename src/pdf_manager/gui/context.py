@@ -62,13 +62,13 @@ class PasswordVault:
                 page_count(path, self._passwords.get(key))
             except EncryptedPdfError:
                 prompt = (
-                    f"O arquivo '{name}' está protegido.\nDigite a senha:"
+                    f"'{name}' is password protected.\nEnter the password:"
                     if attempt == 0
-                    else f"Senha incorreta. Tente novamente "
+                    else f"Incorrect password. Try again "
                     f"({attempt + 1}/{PASSWORD_ATTEMPTS}):"
                 )
                 password = simpledialog.askstring(
-                    "PDF protegido", prompt, show="•", parent=self._parent
+                    "Protected PDF", prompt, show="•", parent=self._parent
                 )
                 if password is None:
                     return False
@@ -81,8 +81,8 @@ class PasswordVault:
                 return True
 
         messagebox.showerror(
-            "PDF protegido",
-            f"Não foi possível abrir '{name}' com as senhas informadas.",
+            "Protected PDF",
+            f"Could not open '{name}' with the passwords provided.",
             parent=self._parent,
         )
         return False
@@ -123,8 +123,8 @@ class AppContext:
         """
         if self.runner.busy:
             messagebox.showinfo(
-                "Operação em andamento",
-                "Aguarde a conclusão da operação atual.",
+                "Operation in progress",
+                "Wait for the current operation to finish.",
                 parent=self.root,
             )
             return
@@ -132,24 +132,24 @@ class AppContext:
         def on_success(result: Any) -> None:
             if on_result is not None:
                 on_result(result)
-            self.set_status("Concluído.")
+            self.set_status("Done.")
             messagebox.showinfo(title, describe_success(result), parent=self.root)
 
         def on_failure(error: BaseException) -> None:
             if isinstance(error, OperationCancelled):
-                self.set_status("Operação cancelada.")
+                self.set_status("Operation cancelled.")
                 return
             if isinstance(error, PdfManagerError):
-                self.set_status("A operação não pôde ser concluída.")
+                self.set_status("The operation could not be completed.")
                 messagebox.showwarning(title, str(error), parent=self.root)
                 return
 
-            self.set_status("Erro inesperado. Veja o log para detalhes.")
+            self.set_status("Unexpected error. See the log for details.")
             messagebox.showerror(
                 title,
-                f"Ocorreu um erro inesperado:\n\n{type(error).__name__}: {error}",
+                f"An unexpected error occurred:\n\n{type(error).__name__}: {error}",
                 parent=self.root,
             )
 
-        self.set_status("Processando...")
+        self.set_status("Working...")
         self.runner.submit(operation, on_success=on_success, on_failure=on_failure)

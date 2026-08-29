@@ -33,11 +33,11 @@ def parse_page_ranges(text: str, page_count: int, *, ordered: bool = True) -> li
     [2, 1, 0]
     """
     if page_count < 1:
-        raise PageRangeError("O documento não possui páginas.")
+        raise PageRangeError("The document has no pages.")
 
     stripped = text.strip()
     if not stripped:
-        raise PageRangeError("Informe ao menos uma página (ex: 1-5, 7).")
+        raise PageRangeError("Enter at least one page, for example 1-5, 7.")
 
     indices: list[int] = []
     for raw_part in stripped.split(","):
@@ -48,7 +48,7 @@ def parse_page_ranges(text: str, page_count: int, *, ordered: bool = True) -> li
         indices.extend(_parse_part(part, page_count))
 
     if not indices:
-        raise PageRangeError("Informe ao menos uma página (ex: 1-5, 7).")
+        raise PageRangeError("Enter at least one page, for example 1-5, 7.")
 
     if not ordered:
         return sorted(set(indices))
@@ -65,7 +65,7 @@ def _parse_part(part: str, page_count: int) -> list[int]:
     ends = part.split(separator)
     if len(ends) != 2:
         raise PageRangeError(
-            f"O intervalo '{part}' é inválido. Use o formato início-fim, como 1-5."
+            f"'{part}' is not a valid range. Use the form first-last, such as 1-5."
         )
 
     start = _parse_number(ends[0], part, page_count)
@@ -81,15 +81,14 @@ def _parse_number(token: str, context: str, page_count: int) -> int:
     token = token.strip()
     if not token.isdigit():
         raise PageRangeError(
-            f"'{context}' não é uma página válida. Use apenas números e intervalos, "
-            f"como 1-5, 7."
+            f"'{context}' is not a valid page. Use only numbers and ranges, "
+            f"such as 1-5, 7."
         )
 
     number = int(token)
     if not 1 <= number <= page_count:
         raise PageRangeError(
-            f"A página {number} está fora do documento, que tem {page_count} "
-            f"página(s)."
+            f"Page {number} is outside the document, which has {page_count} page(s)."
         )
     return number
 

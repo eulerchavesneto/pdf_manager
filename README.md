@@ -7,20 +7,17 @@ network access at any point.
 Built with Python and Tkinter, so it launches from a standard Python
 installation without a packaging step or a browser.
 
-> The user interface is in Brazilian Portuguese. Code, documentation, and
-> commit history are in English.
-
 ## Features
 
 | Tab | What it does |
 | --- | --- |
-| **Juntar PDFs** | Merge any number of files. Optionally *interleave* them, taking page 1 from each file, then page 2 from each — the way to reassemble a double-sided scan made as two single-sided passes. |
-| **Cortar PDF** | Extract a page selection such as `1-5, 7, 9-12` into a new file. |
-| **Dividir PDF** | Split one document into many, using ranges you define or ranges imported from the PDF's own bookmarks. |
-| **Reorganizar PDF** | Reorder pages by hand, reverse them, or de-interleave odd and even positions. |
-| **Converter PDF** | Export pages as JPG or PNG at 72–600 DPI, or the whole document as DOCX or HTML. |
-| **TXT para PDF** | Typeset plain-text files, one PDF each or all combined, with a choice of font family, size, and page size. |
-| **Inserir Páginas** | Insert another PDF's pages, or blank pages, at any position. |
+| **Merge PDFs** | Merge any number of files. Optionally *interleave* them, taking page 1 from each file, then page 2 from each — the way to reassemble a double-sided scan made as two single-sided passes. |
+| **Extract Pages** | Pull a page selection such as `1-5, 7, 9-12` into a new file. |
+| **Split PDF** | Split one document into many, using ranges you define or ranges imported from the PDF's own bookmarks. |
+| **Reorder Pages** | Reorder pages by hand, reverse them, or de-interleave odd and even positions. |
+| **Convert PDF** | Export pages as JPG or PNG at 72–600 DPI, or the whole document as DOCX or HTML. |
+| **Text to PDF** | Typeset plain-text files, one PDF each or all combined, with a choice of font family, size, and page size. |
+| **Insert Pages** | Insert another PDF's pages, or blank pages, at any position. |
 
 Encrypted PDFs are supported throughout: the application asks for the password
 once, when you pick the file, and remembers it for the rest of the session.

@@ -33,7 +33,7 @@ class Settings:
         except FileNotFoundError:
             return cls()
         except (OSError, json.JSONDecodeError):
-            logger.warning("Configurações ilegíveis em %s; usando padrões.", path)
+            logger.warning("Unreadable settings at %s; using defaults.", path)
             return cls()
 
         known = {key: raw[key] for key in cls.__dataclass_fields__ if key in raw}
@@ -45,7 +45,7 @@ class Settings:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(json.dumps(asdict(self), indent=2), encoding="utf-8")
         except OSError:
-            logger.warning("Não foi possível salvar as configurações em %s.", path)
+            logger.warning("Could not save settings to %s.", path)
 
     def remember_input(self, path: str | Path) -> None:
         parent = Path(path).expanduser().parent

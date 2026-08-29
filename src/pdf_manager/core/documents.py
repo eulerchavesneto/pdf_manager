@@ -25,45 +25,45 @@ from pypdf.errors import FileNotDecryptedError
 from .errors import EncryptedPdfError, InvalidInputError, SamePathError
 
 
-def require_existing_file(path: str | Path, *, description: str = "arquivo") -> Path:
+def require_existing_file(path: str | Path, *, description: str = "file") -> Path:
     """Return ``path`` as a :class:`Path`, or explain precisely why it is unusable."""
     if not str(path).strip():
-        raise InvalidInputError(f"Selecione o {description}.")
+        raise InvalidInputError(f"Select the {description}.")
 
     resolved = Path(path).expanduser()
     if not resolved.exists():
-        raise InvalidInputError(f"O {description} '{resolved.name}' não foi encontrado.")
+        raise InvalidInputError(f"The {description} '{resolved.name}' was not found.")
     if not resolved.is_file():
-        raise InvalidInputError(f"'{resolved.name}' não é um arquivo.")
+        raise InvalidInputError(f"'{resolved.name}' is not a file.")
     return resolved
 
 
-def require_directory(path: str | Path, *, description: str = "pasta de saída") -> Path:
+def require_directory(path: str | Path, *, description: str = "output folder") -> Path:
     """Return ``path`` as an existing directory, creating it if it is missing."""
     if not str(path).strip():
-        raise InvalidInputError(f"Selecione a {description}.")
+        raise InvalidInputError(f"Select the {description}.")
 
     resolved = Path(path).expanduser()
     if resolved.exists() and not resolved.is_dir():
-        raise InvalidInputError(f"'{resolved.name}' não é uma pasta.")
+        raise InvalidInputError(f"'{resolved.name}' is not a folder.")
 
     try:
         resolved.mkdir(parents=True, exist_ok=True)
     except OSError as exc:
-        raise InvalidInputError(f"Não foi possível usar a {description}: {exc}") from exc
+        raise InvalidInputError(f"Could not use the {description}: {exc}") from exc
     return resolved
 
 
 def require_output_path(path: str | Path, *, suffix: str = ".pdf") -> Path:
     """Return a writable output path, ensuring its parent exists and its extension."""
     if not str(path).strip():
-        raise InvalidInputError("Informe o arquivo de saída.")
+        raise InvalidInputError("Enter the output file.")
 
     resolved = Path(path).expanduser()
     if resolved.suffix.lower() != suffix.lower():
         resolved = resolved.with_suffix(suffix)
 
-    require_directory(resolved.parent, description="pasta do arquivo de saída")
+    require_directory(resolved.parent, description="output file's folder")
     return resolved
 
 
@@ -93,7 +93,7 @@ def open_pdf(path: str | Path, password: str | None = None) -> Iterator[PdfReade
         InvalidInputError: the file is missing or is not a readable PDF.
         EncryptedPdfError: the file needs a password, or the one given is wrong.
     """
-    resolved = require_existing_file(path, description="arquivo PDF")
+    resolved = require_existing_file(path, description="PDF file")
 
     handle: BinaryIO = resolved.open("rb")
     try:
@@ -101,8 +101,8 @@ def open_pdf(path: str | Path, password: str | None = None) -> Iterator[PdfReade
             reader = PdfReader(handle)
         except Exception as exc:  # pypdf raises several unrelated types here
             raise InvalidInputError(
-                f"Não foi possível ler '{resolved.name}'. O arquivo pode estar "
-                f"corrompido ou não ser um PDF."
+                f"Could not read '{resolved.name}'. The file may be corrupted or "
+                f"may not be a PDF."
             ) from exc
 
         if reader.is_encrypted:

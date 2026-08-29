@@ -24,7 +24,7 @@ def root():
     try:
         window = tkinter.Tk()
     except tkinter.TclError as error:  # pragma: no cover - depends on environment
-        pytest.skip(f"sem display disponível: {error}")
+        pytest.skip(f"no display available: {error}")
 
     window.withdraw()
     try:
@@ -48,14 +48,14 @@ class TestSettings:
         from pdf_manager.gui import settings as settings_module
 
         monkeypatch.setattr(
-            settings_module, "settings_path", lambda: tmp_path / "ausente.json")
+            settings_module, "settings_path", lambda: tmp_path / "missing.json")
         assert settings_module.Settings.load().geometry
 
     def test_a_corrupt_file_never_stops_startup(self, tmp_path, monkeypatch):
         from pdf_manager.gui import settings as settings_module
 
         broken = tmp_path / "settings.json"
-        broken.write_text("{ isto nao e json", encoding="utf-8")
+        broken.write_text("{ this is not json", encoding="utf-8")
         monkeypatch.setattr(settings_module, "settings_path", lambda: broken)
 
         assert settings_module.Settings.load().geometry
@@ -75,7 +75,7 @@ class TestSettings:
         from pdf_manager.gui import settings as settings_module
 
         destination = tmp_path / "settings.json"
-        destination.write_text('{"geometry": "800x600", "algo_novo": 1}', encoding="utf-8")
+        destination.write_text('{"geometry": "800x600", "future_key": 1}', encoding="utf-8")
         monkeypatch.setattr(settings_module, "settings_path", lambda: destination)
 
         assert settings_module.Settings.load().geometry == "800x600"
@@ -104,7 +104,7 @@ class TestWindow:
 
         application = Application(root)
         for tab in application.tabs:
-            assert tab._primary is not None, f"{type(tab).__name__} sem botão principal"
+            assert tab._primary is not None, f"{type(tab).__name__} has no primary button"
 
     def test_busy_state_disables_the_actions(self, root, tmp_path, monkeypatch):
         from pdf_manager.gui import settings as settings_module
@@ -130,13 +130,13 @@ class TestTaskRunner:
         received: list[object] = []
         runner = TaskRunner(root, on_progress=lambda _progress: None)
         runner.submit(
-            lambda reporter: "pronto",
+            lambda reporter: "ready",
             on_success=received.append,
             on_failure=lambda error: received.append(error),
         )
 
         pump(root, until=lambda: bool(received))
-        assert received == ["pronto"]
+        assert received == ["ready"]
 
     def test_forwards_progress_updates(self, root):
         from pdf_manager.gui.worker import TaskRunner
@@ -146,14 +146,14 @@ class TestTaskRunner:
 
         def operation(reporter):
             for step in range(3):
-                reporter.report(f"passo {step}", step, 3)
-            return "fim"
+                reporter.report(f"step {step}", step, 3)
+            return "done"
 
         runner = TaskRunner(root, on_progress=lambda p: updates.append(p.message))
         runner.submit(operation, on_success=done.append, on_failure=done.append)
 
         pump(root, until=lambda: bool(done))
-        assert updates == ["passo 0", "passo 1", "passo 2"]
+        assert updates == ["step 0", "step 1", "step 2"]
 
     def test_reports_a_failure_instead_of_raising(self, root):
         from pdf_manager.gui.worker import TaskRunner
@@ -161,7 +161,7 @@ class TestTaskRunner:
         failures: list[BaseException] = []
 
         def explode(reporter):
-            raise ValueError("falhou")
+            raise ValueError("it failed")
 
         runner = TaskRunner(root, on_progress=lambda _p: None)
         runner.submit(explode, on_success=lambda _r: None, on_failure=failures.append)
@@ -183,7 +183,7 @@ class TestTaskRunner:
         )
 
         assert runner.submit(
-            lambda reporter: "segundo",
+            lambda reporter: "second",
             on_success=done.append,
             on_failure=done.append,
         ) is False

@@ -23,18 +23,18 @@ def extract(path) -> str:
 class TestReading:
     def test_reads_utf8(self, tmp_path):
         source = tmp_path / "a.txt"
-        source.write_text("olá ção — “aspas”", encoding="utf-8")
-        assert read_text_lines(source) == ["olá ção — “aspas”"]
+        source.write_text("café naïve — “curly quotes”", encoding="utf-8")
+        assert read_text_lines(source) == ["café naïve — “curly quotes”"]
 
     def test_falls_back_to_latin1(self, tmp_path):
         source = tmp_path / "a.txt"
-        source.write_bytes("acentuação".encode("latin-1"))
-        assert read_text_lines(source) == ["acentuação"]
+        source.write_bytes("café à la carte".encode("latin-1"))
+        assert read_text_lines(source) == ["café à la carte"]
 
     def test_strips_the_windows_byte_order_mark(self, tmp_path):
         source = tmp_path / "a.txt"
-        source.write_bytes(b"\xef\xbb\xbfprimeira")
-        assert read_text_lines(source) == ["primeira"]
+        source.write_bytes(b"\xef\xbb\xbffirst")
+        assert read_text_lines(source) == ["first"]
 
     def test_expands_tabs(self, tmp_path):
         # A font has no glyph for U+0009, so an unexpanded tab would render as a
@@ -45,7 +45,7 @@ class TestReading:
 
     def test_keeps_blank_lines(self, text_file):
         assert read_text_lines(text_file) == [
-            "primeira linha", "segunda linha", "", "quarta linha"]
+            "first line", "second line", "", "fourth line"]
 
     def test_reports_a_missing_file(self, tmp_path):
         with pytest.raises(InvalidInputError):
@@ -60,7 +60,7 @@ class TestFonts:
 
     def test_leaves_supported_text_untouched(self):
         fonts = resolve_family("sans")
-        assert substitute_missing("olá — ção", fonts.regular) == "olá — ção"
+        assert substitute_missing("café — naïve", fonts.regular) == "café — naïve"
 
     def test_marks_characters_the_font_cannot_draw(self):
         # reportlab draws nothing for a missing glyph, so without this the text
@@ -80,32 +80,32 @@ class TestFonts:
         assert substitute_missing("日", "vera-test") == MISSING_GLYPH
 
     def test_is_a_no_op_for_a_type1_font(self):
-        assert substitute_missing("qualquer coisa", "Helvetica") == "qualquer coisa"
+        assert substitute_missing("anything at all", "Helvetica") == "anything at all"
 
 
 class TestSeparatePdfs:
     def test_writes_one_pdf_per_input(self, tmp_path):
         sources = []
-        for name in ("um", "dois"):
+        for name in ("one", "two"):
             path = tmp_path / f"{name}.txt"
-            path.write_text(f"conteudo {name}", encoding="utf-8")
+            path.write_text(f"content {name}", encoding="utf-8")
             sources.append(path)
 
         written = text_files_to_pdfs(sources, tmp_path / "out")
 
-        assert [path.name for path in written] == ["um.pdf", "dois.pdf"]
-        assert "conteudo um" in extract(written[0])
+        assert [path.name for path in written] == ["one.pdf", "two.pdf"]
+        assert "content one" in extract(written[0])
 
     def test_rejects_an_empty_list(self, tmp_path):
         with pytest.raises(InvalidInputError):
             text_files_to_pdfs([], tmp_path / "out")
 
     def test_disambiguates_inputs_with_the_same_stem(self, tmp_path):
-        first = tmp_path / "a" / "nota.txt"
-        second = tmp_path / "b" / "nota.txt"
+        first = tmp_path / "a" / "note.txt"
+        second = tmp_path / "b" / "note.txt"
         for path in (first, second):
             path.parent.mkdir(parents=True)
-            path.write_text("conteudo", encoding="utf-8")
+            path.write_text("content", encoding="utf-8")
 
         written = text_files_to_pdfs([first, second], tmp_path / "out")
         assert len({path.name for path in written}) == 2
@@ -114,16 +114,16 @@ class TestSeparatePdfs:
 class TestCombinedPdf:
     def test_merges_every_input(self, tmp_path):
         sources = []
-        for name in ("um", "dois"):
+        for name in ("one", "two"):
             path = tmp_path / f"{name}.txt"
-            path.write_text(f"conteudo {name}", encoding="utf-8")
+            path.write_text(f"content {name}", encoding="utf-8")
             sources.append(path)
 
         output = text_files_to_single_pdf(sources, tmp_path / "combined.pdf")
         text = extract(output)
 
-        assert "conteudo um" in text
-        assert "conteudo dois" in text
+        assert "content one" in text
+        assert "content two" in text
 
     def test_labels_each_file(self, text_file, tmp_path):
         output = text_files_to_single_pdf([text_file], tmp_path / "combined.pdf")
@@ -131,9 +131,9 @@ class TestCombinedPdf:
 
     def test_starts_each_file_on_a_new_page(self, tmp_path):
         sources = []
-        for name in ("um", "dois"):
+        for name in ("one", "two"):
             path = tmp_path / f"{name}.txt"
-            path.write_text("curto", encoding="utf-8")
+            path.write_text("short", encoding="utf-8")
             sources.append(path)
 
         output = text_files_to_single_pdf(sources, tmp_path / "combined.pdf")
@@ -157,18 +157,18 @@ class TestRendering:
         # The Type 1 core fonts silently mangled anything outside Latin-1;
         # "日本語" came out as "III".
         source = tmp_path / "a.txt"
-        source.write_text("acentuação — “aspas” €", encoding="utf-8")
+        source.write_text("café naïve — “curly quotes” €", encoding="utf-8")
 
         output = text_files_to_single_pdf([source], tmp_path / "out.pdf")
         text = extract(output)
 
-        assert "acentuação" in text
+        assert "café naïve" in text
         assert "—" in text
-        assert "“aspas”" in text
+        assert "“curly quotes”" in text
 
     def test_wraps_long_lines_instead_of_running_off_the_page(self, tmp_path):
         source = tmp_path / "a.txt"
-        source.write_text("palavra " * 2000, encoding="utf-8")
+        source.write_text("word " * 2500, encoding="utf-8")
 
         output = text_files_to_single_pdf([source], tmp_path / "out.pdf")
         with pymupdf.open(output) as document:
@@ -189,7 +189,7 @@ class TestRendering:
 
     def test_spills_onto_further_pages(self, tmp_path):
         source = tmp_path / "a.txt"
-        source.write_text("\n".join(f"linha {n}" for n in range(200)), encoding="utf-8")
+        source.write_text("\n".join(f"line {n}" for n in range(200)), encoding="utf-8")
 
         output = text_files_to_single_pdf([source], tmp_path / "out.pdf")
         with pymupdf.open(output) as document:
@@ -211,4 +211,4 @@ class TestRendering:
     def test_renders_in_every_family(self, text_file, tmp_path, family):
         output = text_files_to_single_pdf(
             [text_file], tmp_path / f"{family}.pdf", style=TextStyle(family=family))
-        assert "primeira linha" in extract(output)
+        assert "first line" in extract(output)

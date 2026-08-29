@@ -60,10 +60,10 @@ def convert_pdf(
         fmt = OutputFormat(str(output_format).lower())
     except ValueError as exc:
         raise InvalidInputError(
-            f"Formato de saída desconhecido: '{output_format}'."
+            f"Unknown output format: '{output_format}'."
         ) from exc
 
-    resolved = require_existing_file(source, description="arquivo PDF")
+    resolved = require_existing_file(source, description="PDF file")
     folder = require_directory(output_folder)
 
     with _open_document(resolved, password) as document:
@@ -80,7 +80,7 @@ def _open_document(path: Path, password: str | None):
         document = pymupdf.open(path)
     except Exception as exc:  # PyMuPDF raises library-specific types
         raise InvalidInputError(
-            f"Não foi possível abrir '{path.name}'. O arquivo pode estar corrompido."
+            f"Could not open '{path.name}'. The file may be corrupted."
         ) from exc
 
     if document.needs_pass and (not password or not document.authenticate(password)):
@@ -99,7 +99,7 @@ def _to_images(
     progress: ProgressReporter,
 ) -> list[Path]:
     if dpi < 1:
-        raise InvalidInputError("A resolução (DPI) deve ser maior que zero.")
+        raise InvalidInputError("The resolution (DPI) must be greater than zero.")
 
     scale = dpi / PDF_NATIVE_DPI
     matrix = pymupdf.Matrix(scale, scale)
@@ -110,11 +110,11 @@ def _to_images(
     width = len(str(total))
 
     for index, page in enumerate(document):
-        progress.report(f"Convertendo página {index + 1}", index, total)
+        progress.report(f"Converting page {index + 1}", index, total)
         # JPEG has no alpha channel; rendering without one keeps both formats on
         # the same path and avoids a save-time failure.
         pixmap = page.get_pixmap(matrix=matrix, alpha=False)
-        destination = folder / f"{stem}_pagina_{index + 1:0{width}d}.{fmt.value}"
+        destination = folder / f"{stem}_page_{index + 1:0{width}d}.{fmt.value}"
         pixmap.save(destination)
         written.append(destination)
 
@@ -126,7 +126,7 @@ def _to_docx(document, stem: str, folder: Path, progress: ProgressReporter) -> P
     total = document.page_count
 
     for index, page in enumerate(document):
-        progress.report(f"Convertendo página {index + 1}", index, total)
+        progress.report(f"Converting page {index + 1}", index, total)
         # One paragraph per line: Word has no concept of "\n" inside a run, so
         # passing the page's whole text at once would collapse it into a wall.
         for line in page.get_text().splitlines():
@@ -145,7 +145,7 @@ def _to_html(document, stem: str, folder: Path, progress: ProgressReporter) -> P
 
     parts = [
         "<!doctype html>",
-        '<html lang="pt-BR">',
+        '<html lang="en">',
         "<head>",
         '<meta charset="utf-8">',
         '<meta name="viewport" content="width=device-width, initial-scale=1">',
@@ -156,11 +156,11 @@ def _to_html(document, stem: str, folder: Path, progress: ProgressReporter) -> P
     ]
 
     for index, page in enumerate(document):
-        progress.report(f"Convertendo página {index + 1}", index, total)
+        progress.report(f"Converting page {index + 1}", index, total)
         # PyMuPDF emits block-level markup, so it goes in a <section> — wrapping
         # it in a <p>, as the original did, produces invalid HTML.
-        parts.append(f'<section id="pagina-{index + 1}">')
-        parts.append(f"<h2>Página {index + 1}</h2>")
+        parts.append(f'<section id="page-{index + 1}">')
+        parts.append(f"<h2>Page {index + 1}</h2>")
         parts.append(page.get_text("html"))
         parts.append("</section>")
 

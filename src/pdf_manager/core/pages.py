@@ -54,10 +54,10 @@ def extract_pages(
         writer = PdfWriter()
 
         for position, index in enumerate(indices):
-            progress.report(f"Extraindo página {index + 1}", position, len(indices))
+            progress.report(f"Extracting page {index + 1}", position, len(indices))
             writer.add_page(reader.pages[index])
 
-        progress.report("Gravando arquivo", len(indices), len(indices))
+        progress.report("Writing the file", len(indices), len(indices))
         write_pdf(writer, destination)
 
     return destination
@@ -85,7 +85,7 @@ def split_pdf(
     folder = require_directory(output_folder)
 
     if not definitions:
-        raise InvalidInputError("Adicione ao menos uma divisão.")
+        raise InvalidInputError("Add at least one split definition.")
 
     with open_pdf(source, password) as reader:
         total_pages = len(reader.pages)
@@ -99,11 +99,11 @@ def split_pdf(
                 selections.append(parse_page_ranges(definition.pages, total_pages))
             except PageRangeError as exc:
                 selections.append([])
-                problems.append(f"• {definition.name or '(sem nome)'}: {exc}")
+                problems.append(f"• {definition.name or '(unnamed)'}: {exc}")
 
         if problems:
             raise PageRangeError(
-                "Corrija os intervalos abaixo antes de dividir:\n\n" + "\n".join(problems)
+                "Fix the page ranges below before splitting:\n\n" + "\n".join(problems)
             )
 
         written: list[Path] = []
@@ -113,7 +113,7 @@ def split_pdf(
             zip(definitions, selections, strict=True)
         ):
             stem = definition.cleaned_name()
-            progress.report(f"Gerando '{stem}'", position, len(definitions))
+            progress.report(f"Creating '{stem}'", position, len(definitions))
 
             writer = PdfWriter()
             for index in indices:
@@ -142,23 +142,23 @@ def reorder_pages(
     ensure_distinct(destination, [source])
 
     if not order:
-        raise InvalidInputError("Nenhuma página selecionada para reorganizar.")
+        raise InvalidInputError("No pages selected to reorder.")
 
     with open_pdf(source, password) as reader:
         total = len(reader.pages)
         out_of_range = [index + 1 for index in order if not 0 <= index < total]
         if out_of_range:
             raise PageRangeError(
-                f"As páginas {out_of_range} não existem no documento, que tem "
-                f"{total} página(s)."
+                f"Pages {out_of_range} do not exist in the document, which has "
+                f"{total} page(s)."
             )
 
         writer = PdfWriter()
         for position, index in enumerate(order):
-            progress.report(f"Reorganizando página {index + 1}", position, len(order))
+            progress.report(f"Reordering page {index + 1}", position, len(order))
             writer.add_page(reader.pages[index])
 
-        progress.report("Gravando arquivo", len(order), len(order))
+        progress.report("Writing the file", len(order), len(order))
         write_pdf(writer, destination)
 
     return destination
@@ -190,22 +190,22 @@ def insert_pages(
         total = len(reader.pages)
         if not 0 <= position <= total:
             raise PageRangeError(
-                f"A posição {position} é inválida. Escolha entre 0 e {total}."
+                f"Position {position} is invalid. Choose a value between 0 and {total}."
             )
 
         writer = PdfWriter()
 
-        progress.report("Copiando páginas iniciais", 0, 3)
+        progress.report("Copying the leading pages", 0, 3)
         for index in range(position):
             writer.add_page(reader.pages[index])
 
-        progress.report("Inserindo páginas", 1, 3)
+        progress.report("Inserting pages", 1, 3)
         if source is not None:
             _insert_from_pdf(writer, source, source_password)
         else:
             _insert_blank(writer, reader, position, blank_pages)
 
-        progress.report("Copiando páginas restantes", 2, 3)
+        progress.report("Copying the remaining pages", 2, 3)
         for index in range(position, total):
             writer.add_page(reader.pages[index])
 
@@ -222,7 +222,7 @@ def _insert_from_pdf(writer: PdfWriter, source: str | Path, password: str | None
 
 def _insert_blank(writer: PdfWriter, reader, position: int, count: int) -> None:
     if count < 1:
-        raise InvalidInputError("Informe ao menos uma página em branco.")
+        raise InvalidInputError("Enter at least one blank page.")
 
     # Match the neighbouring page so the blank does not change the paper size
     # mid-document; at the front, borrow from what will become page 2.

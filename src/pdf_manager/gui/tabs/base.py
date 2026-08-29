@@ -52,13 +52,13 @@ class Tab(ttk.Frame):
     def unlock(self, path: str | Path) -> bool:
         """Prompt for a password if needed; report the page count on success."""
         if not self.context.passwords.unlock(path):
-            self.context.set_status(f"'{Path(path).name}' permanece bloqueado.")
+            self.context.set_status(f"'{Path(path).name}' remains locked.")
             return False
         self.context.settings.remember_input(path)
         return True
 
     def show_page_count(self, path: str | Path) -> None:
-        """Put "<file> (N páginas)" in the status bar, quietly ignoring failures."""
+        """Put "<file> — N page(s)" in the status bar, quietly ignoring failures."""
         from ...core.documents import page_count
         from ...core.errors import PdfManagerError
 
@@ -67,4 +67,4 @@ class Tab(ttk.Frame):
         except PdfManagerError as error:
             self.context.set_status(str(error))
             return
-        self.context.set_status(f"{Path(path).name} — {pages} página(s).")
+        self.context.set_status(f"{Path(path).name} — {pages} page(s).")

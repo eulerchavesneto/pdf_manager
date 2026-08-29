@@ -49,10 +49,10 @@ class TestSplit:
         written = split_pdf(
             five_page_pdf,
             folder,
-            [SplitDefinition("parte1", "1-2"), SplitDefinition("parte2", "3-5")],
+            [SplitDefinition("part1", "1-2"), SplitDefinition("part2", "3-5")],
         )
 
-        assert [path.name for path in written] == ["parte1.pdf", "parte2.pdf"]
+        assert [path.name for path in written] == ["part1.pdf", "part2.pdf"]
         assert read_markers(written[0]) == [page_marker(1), page_marker(2)]
         assert read_markers(written[1]) == [page_marker(n) for n in (3, 4, 5)]
 
@@ -61,7 +61,7 @@ class TestSplit:
         written = split_pdf(
             five_page_pdf,
             tmp_path / "out",
-            [SplitDefinition("Introdução", "1"), SplitDefinition("Introdução", "2")],
+            [SplitDefinition("Introduction", "1"), SplitDefinition("Introduction", "2")],
         )
 
         assert len({path.name for path in written}) == 2
@@ -70,7 +70,7 @@ class TestSplit:
 
     def test_sanitises_names_that_would_be_illegal(self, three_page_pdf, tmp_path):
         written = split_pdf(
-            three_page_pdf, tmp_path / "out", [SplitDefinition("cap/1: início", "1")])
+            three_page_pdf, tmp_path / "out", [SplitDefinition("ch/1: start", "1")])
         assert "/" not in written[0].stem
 
     def test_reports_every_bad_range_at_once(self, three_page_pdf, tmp_path):
@@ -79,14 +79,14 @@ class TestSplit:
                 three_page_pdf,
                 tmp_path / "out",
                 [
-                    SplitDefinition("bom", "1"),
-                    SplitDefinition("ruim", "99"),
-                    SplitDefinition("pior", "abc"),
+                    SplitDefinition("good", "1"),
+                    SplitDefinition("bad", "99"),
+                    SplitDefinition("worse", "abc"),
                 ],
             )
         message = str(info.value)
-        assert "ruim" in message
-        assert "pior" in message
+        assert "bad" in message
+        assert "worse" in message
 
     def test_writes_nothing_when_any_range_is_invalid(self, three_page_pdf, tmp_path):
         folder = tmp_path / "out"
@@ -94,7 +94,7 @@ class TestSplit:
             split_pdf(
                 three_page_pdf,
                 folder,
-                [SplitDefinition("bom", "1"), SplitDefinition("ruim", "99")],
+                [SplitDefinition("good", "1"), SplitDefinition("bad", "99")],
             )
         assert list(folder.iterdir()) == []
 
@@ -103,8 +103,8 @@ class TestSplit:
             split_pdf(three_page_pdf, tmp_path / "out", [])
 
     def test_creates_the_output_folder(self, three_page_pdf, tmp_path):
-        folder = tmp_path / "ainda" / "nao" / "existe"
-        split_pdf(three_page_pdf, folder, [SplitDefinition("parte", "1")])
+        folder = tmp_path / "does" / "not" / "exist"
+        split_pdf(three_page_pdf, folder, [SplitDefinition("part", "1")])
         assert folder.is_dir()
 
 

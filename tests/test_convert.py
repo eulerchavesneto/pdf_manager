@@ -50,16 +50,16 @@ class TestDocx:
         from reportlab.lib.pagesizes import letter
         from reportlab.pdfgen.canvas import Canvas
 
-        source = tmp_path / "linhas.pdf"
+        source = tmp_path / "lines.pdf"
         canvas = Canvas(str(source), pagesize=letter)
-        for offset, text in enumerate(["linha um", "linha dois", "linha tres"]):
+        for offset, text in enumerate(["line one", "line two", "line three"]):
             canvas.drawString(72, 700 - offset * 20, text)
         canvas.save()
 
         written = convert_pdf(source, tmp_path / "out", "docx")
         paragraphs = [p.text for p in docx.Document(written[0]).paragraphs if p.text.strip()]
 
-        assert paragraphs == ["linha um", "linha dois", "linha tres"]
+        assert paragraphs == ["line one", "line two", "line three"]
 
     def test_carries_the_page_text_across(self, three_page_pdf, tmp_path):
         written = convert_pdf(three_page_pdf, tmp_path / "out", "docx")
@@ -128,6 +128,6 @@ class TestGuards:
         assert convert_pdf(locked, tmp_path / "out", "png", dpi=72, password=password)
 
     def test_creates_the_output_folder(self, three_page_pdf, tmp_path):
-        folder = tmp_path / "ainda" / "nao" / "existe"
+        folder = tmp_path / "does" / "not" / "exist"
         convert_pdf(three_page_pdf, folder, "png", dpi=72)
         assert folder.is_dir()

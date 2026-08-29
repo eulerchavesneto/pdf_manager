@@ -11,7 +11,7 @@ class TestReadOutline:
         with open_pdf(outlined_pdf) as reader:
             bookmarks = read_outline(reader)
         assert [bookmark.title for bookmark in bookmarks] == [
-            "Capítulo 1", "Seção 1.1", "Capítulo 2"]
+            "Chapter 1", "Section 1.1", "Chapter 2"]
 
     def test_resolves_page_numbers(self, outlined_pdf):
         with open_pdf(outlined_pdf) as reader:
@@ -26,7 +26,7 @@ class TestReadOutline:
     def test_max_level_excludes_children(self, outlined_pdf):
         with open_pdf(outlined_pdf) as reader:
             bookmarks = read_outline(reader, max_level=1)
-        assert [bookmark.title for bookmark in bookmarks] == ["Capítulo 1", "Capítulo 2"]
+        assert [bookmark.title for bookmark in bookmarks] == ["Chapter 1", "Chapter 2"]
 
     def test_zero_means_every_level(self, outlined_pdf):
         with open_pdf(outlined_pdf) as reader:
@@ -40,29 +40,29 @@ class TestReadOutline:
 class TestOutlineToSplits:
     def test_each_bookmark_runs_until_the_next(self):
         bookmarks = [
-            Bookmark("Um", 0, 1),
-            Bookmark("Dois", 3, 1),
-            Bookmark("Três", 7, 1),
+            Bookmark("One", 0, 1),
+            Bookmark("Two", 3, 1),
+            Bookmark("Three", 7, 1),
         ]
         definitions = outline_to_splits(bookmarks, total_pages=10)
         assert [definition.pages for definition in definitions] == ["1-3", "4-7", "8-10"]
 
     def test_the_last_bookmark_reaches_the_end(self):
-        definitions = outline_to_splits([Bookmark("Único", 0, 1)], total_pages=5)
+        definitions = outline_to_splits([Bookmark("Only", 0, 1)], total_pages=5)
         assert definitions[0].pages == "1-5"
 
     def test_sorts_bookmarks_that_point_backwards(self):
         # Outline order and page order disagree on real files; taking "the next
         # entry" literally would yield an inverted, silently clamped range.
-        bookmarks = [Bookmark("Depois", 5, 1), Bookmark("Antes", 0, 1)]
+        bookmarks = [Bookmark("Later", 5, 1), Bookmark("Earlier", 0, 1)]
         definitions = outline_to_splits(bookmarks, total_pages=8)
-        assert [definition.name for definition in definitions] == ["Antes", "Depois"]
+        assert [definition.name for definition in definitions] == ["Earlier", "Later"]
         assert [definition.pages for definition in definitions] == ["1-5", "6-8"]
 
     def test_bookmarks_sharing_a_page_keep_outline_order(self):
-        bookmarks = [Bookmark("Primeiro", 2, 1), Bookmark("Segundo", 2, 2)]
+        bookmarks = [Bookmark("First", 2, 1), Bookmark("Second", 2, 2)]
         definitions = outline_to_splits(bookmarks, total_pages=5)
-        assert [definition.name for definition in definitions] == ["Primeiro", "Segundo"]
+        assert [definition.name for definition in definitions] == ["First", "Second"]
 
     def test_returns_empty_without_bookmarks(self):
         assert outline_to_splits([], total_pages=10) == []
@@ -73,6 +73,6 @@ class TestOutlineToSplits:
             definitions = outline_to_splits(bookmarks, len(reader.pages))
 
         assert [(d.name, d.pages) for d in definitions] == [
-            ("Capítulo 1", "1-4"),
-            ("Capítulo 2", "5-6"),
+            ("Chapter 1", "1-4"),
+            ("Chapter 2", "5-6"),
         ]

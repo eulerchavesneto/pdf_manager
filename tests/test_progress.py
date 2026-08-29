@@ -18,12 +18,12 @@ class TestReporter:
         reporter = ProgressReporter(lambda message, current, total: seen.append(
             (message, current, total)))
 
-        reporter.report("trabalhando", 1, 4)
+        reporter.report("working", 1, 4)
 
-        assert seen == [("trabalhando", 1, 4)]
+        assert seen == [("working", 1, 4)]
 
     def test_a_reporter_without_a_callback_is_harmless(self):
-        ProgressReporter().report("ninguem escuta")
+        ProgressReporter().report("nobody is listening")
 
     def test_resolve_substitutes_a_no_op(self):
         assert isinstance(resolve(None), ProgressReporter)
@@ -32,11 +32,11 @@ class TestReporter:
         event = threading.Event()
         reporter = ProgressReporter(cancel_event=event)
 
-        reporter.report("ainda ok")
+        reporter.report("still fine")
         event.set()
 
         with pytest.raises(OperationCancelled):
-            reporter.report("agora nao")
+            reporter.report("not any more")
 
     def test_reports_its_cancelled_state(self):
         event = threading.Event()

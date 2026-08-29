@@ -30,7 +30,7 @@ class TestDependencyCheck:
         import subprocess
 
         def forbidden(*args, **kwargs):  # pragma: no cover - must not be reached
-            raise AssertionError("a inicialização não pode chamar o pip")
+            raise AssertionError("startup must never invoke pip")
 
         monkeypatch.setattr(subprocess, "check_call", forbidden)
         monkeypatch.setattr(subprocess, "run", forbidden)
@@ -89,9 +89,9 @@ class TestLogging:
         try:
             root.handlers.clear()
             assert logging_setup.configure() == destination
-            logging.getLogger("teste").warning("mensagem de verificação")
+            logging.getLogger("check").warning("verification message")
             logging.shutdown()
-            assert "mensagem de verificação" in destination.read_text(encoding="utf-8")
+            assert "verification message" in destination.read_text(encoding="utf-8")
         finally:
             root.handlers[:] = original
 
@@ -106,19 +106,19 @@ class TestLogging:
             root.handlers.clear()
             logging_setup.configure()
             try:
-                raise ValueError("falha de exemplo")
+                raise ValueError("example failure")
             except ValueError:
-                logging.getLogger("teste").exception("erro inesperado")
+                logging.getLogger("check").exception("unexpected error")
             logging.shutdown()
 
             content = destination.read_text(encoding="utf-8")
             assert "Traceback" in content
-            assert "falha de exemplo" in content
+            assert "example failure" in content
         finally:
             root.handlers[:] = original
 
     def test_an_unwritable_location_does_not_stop_startup(self, tmp_path, monkeypatch):
-        blocked = tmp_path / "arquivo"
+        blocked = tmp_path / "a-file"
         blocked.write_text("", encoding="utf-8")
         monkeypatch.setattr(logging_setup, "log_path", lambda: blocked / "sub" / "app.log")
 

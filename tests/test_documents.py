@@ -28,15 +28,15 @@ class TestValidation:
             require_existing_file(value)
 
     def test_names_the_missing_file(self, tmp_path):
-        with pytest.raises(InvalidInputError, match=r"ausente\.pdf"):
-            require_existing_file(tmp_path / "ausente.pdf")
+        with pytest.raises(InvalidInputError, match=r"missing\.pdf"):
+            require_existing_file(tmp_path / "missing.pdf")
 
     def test_rejects_a_directory_where_a_file_is_expected(self, tmp_path):
         with pytest.raises(InvalidInputError):
             require_existing_file(tmp_path)
 
     def test_creates_a_missing_output_directory(self, tmp_path):
-        target = tmp_path / "nova" / "subpasta"
+        target = tmp_path / "new" / "subfolder"
         assert require_directory(target).is_dir()
 
     def test_rejects_a_file_where_a_directory_is_expected(self, three_page_pdf):
@@ -44,16 +44,16 @@ class TestValidation:
             require_directory(three_page_pdf)
 
     def test_forces_the_pdf_extension(self, tmp_path):
-        assert require_output_path(tmp_path / "saida.txt").suffix == ".pdf"
+        assert require_output_path(tmp_path / "output.txt").suffix == ".pdf"
 
     def test_creates_the_parent_of_the_output(self, tmp_path):
-        result = require_output_path(tmp_path / "nova" / "saida.pdf")
+        result = require_output_path(tmp_path / "new" / "output.pdf")
         assert result.parent.is_dir()
 
 
 class TestEnsureDistinct:
     def test_allows_a_different_destination(self, three_page_pdf, tmp_path):
-        ensure_distinct(tmp_path / "outro.pdf", [three_page_pdf])
+        ensure_distinct(tmp_path / "other.pdf", [three_page_pdf])
 
     def test_refuses_to_overwrite_an_input(self, three_page_pdf):
         # Readers are lazy, so writing over a source is how an original is lost.
@@ -66,7 +66,7 @@ class TestEnsureDistinct:
             ensure_distinct(three_page_pdf, [indirect])
 
     def test_ignores_blank_entries(self, tmp_path):
-        ensure_distinct(tmp_path / "saida.pdf", ["", "   "])
+        ensure_distinct(tmp_path / "output.pdf", ["", "   "])
 
 
 class TestOpening:
@@ -82,7 +82,7 @@ class TestOpening:
 
     def test_rejects_a_file_that_is_not_a_pdf(self, tmp_path):
         fake = tmp_path / "fake.pdf"
-        fake.write_text("isto nao e um pdf", encoding="utf-8")
+        fake.write_text("this is not a pdf", encoding="utf-8")
         with pytest.raises(InvalidInputError):
             page_count(fake)
 
@@ -98,23 +98,23 @@ class TestOpening:
     def test_encrypted_with_a_wrong_password_says_so(self, encrypted_pdf):
         path, _ = encrypted_pdf
         with pytest.raises(EncryptedPdfError) as info:
-            page_count(path, "errada")
+            page_count(path, "wrong")
         assert info.value.wrong_password
 
 
 class TestAtomicWrite:
     def test_writes_the_content(self, tmp_path):
-        destination = tmp_path / "saida.bin"
-        atomic_write(destination, lambda stream: stream.write(b"conteudo"))
-        assert destination.read_bytes() == b"conteudo"
+        destination = tmp_path / "output.bin"
+        atomic_write(destination, lambda stream: stream.write(b"content"))
+        assert destination.read_bytes() == b"content"
 
     def test_leaves_the_previous_file_intact_when_writing_fails(self, tmp_path):
-        destination = tmp_path / "saida.bin"
+        destination = tmp_path / "output.bin"
         destination.write_bytes(b"original")
 
         def explode(stream):
-            stream.write(b"parcial")
-            raise RuntimeError("falha no meio da escrita")
+            stream.write(b"partial")
+            raise RuntimeError("failure midway through the write")
 
         with pytest.raises(RuntimeError):
             atomic_write(destination, explode)
@@ -122,10 +122,10 @@ class TestAtomicWrite:
         assert destination.read_bytes() == b"original"
 
     def test_removes_its_temporary_file_on_failure(self, tmp_path):
-        destination = tmp_path / "saida.bin"
+        destination = tmp_path / "output.bin"
 
         def explode(stream):
-            raise RuntimeError("falha")
+            raise RuntimeError("failure")
 
         with pytest.raises(RuntimeError):
             atomic_write(destination, explode)
@@ -133,8 +133,8 @@ class TestAtomicWrite:
         assert list(tmp_path.iterdir()) == []
 
     def test_replaces_an_existing_file(self, tmp_path):
-        destination = tmp_path / "saida.bin"
-        destination.write_bytes(b"antigo")
-        atomic_write(destination, lambda stream: stream.write(b"novo"))
-        assert destination.read_bytes() == b"novo"
+        destination = tmp_path / "output.bin"
+        destination.write_bytes(b"old")
+        atomic_write(destination, lambda stream: stream.write(b"new"))
+        assert destination.read_bytes() == b"new"
         assert not list(Path(tmp_path).glob("*.tmp"))

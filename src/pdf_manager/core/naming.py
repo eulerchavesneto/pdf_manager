@@ -31,7 +31,7 @@ _RESERVED = {
 #: inside the common 255-byte limit for a single path component.
 MAX_STEM_LENGTH = 200
 
-FALLBACK_NAME = "sem_titulo"
+FALLBACK_NAME = "untitled"
 
 
 def sanitize_filename(name: str, *, fallback: str = FALLBACK_NAME) -> str:
@@ -41,10 +41,10 @@ def sanitize_filename(name: str, *, fallback: str = FALLBACK_NAME) -> str:
     :data:`MAX_STEM_LENGTH`, and guarantees a non-empty result that is neither a
     Windows reserved device name nor a name the filesystem would silently alter.
 
-    >>> sanitize_filename("Cap. 1/2: Introdução\\n")
-    'Cap. 12 Introdução'
+    >>> sanitize_filename("Ch. 1/2: Introduction\\n")
+    'Ch. 12 Introduction'
     >>> sanitize_filename("???")
-    'sem_titulo'
+    'untitled'
     >>> sanitize_filename("CON")
     'CON_'
     """
@@ -90,4 +90,4 @@ def unique_path(
         if not candidate.exists() and candidate not in reserved:
             return candidate
 
-    raise FileExistsError(f"Não foi possível gerar um nome livre para '{stem}{suffix}'.")
+    raise FileExistsError(f"Could not find a free name for '{stem}{suffix}'.")

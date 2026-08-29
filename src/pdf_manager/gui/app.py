@@ -14,7 +14,7 @@ from .worker import Progress, TaskRunner
 
 logger = logging.getLogger(__name__)
 
-WINDOW_TITLE = f"Gerenciador de PDFs {__version__}"
+WINDOW_TITLE = f"PDF Manager {__version__}"
 MINIMUM_SIZE = (820, 620)
 
 
@@ -32,7 +32,7 @@ class Application:
 
         self._configure_styles()
 
-        self.status = tk.StringVar(value="Pronto.")
+        self.status = tk.StringVar(value="Ready.")
         self._build_status_bar()
 
         self.runner = TaskRunner(
@@ -81,7 +81,7 @@ class Application:
         self.progress = ttk.Progressbar(bar, mode="determinate", length=190)
         self.progress.pack(side=tk.LEFT, padx=8)
 
-        self.cancel_button = ttk.Button(bar, text="Cancelar", command=self.runner_cancel)
+        self.cancel_button = ttk.Button(bar, text="Cancel", command=self.runner_cancel)
         self.cancel_button.pack(side=tk.RIGHT)
         self.cancel_button.state(["disabled"])
 
@@ -126,15 +126,15 @@ class Application:
             self.progress["value"] = 0
 
     def runner_cancel(self) -> None:
-        self.set_status("Cancelando...")
+        self.set_status("Cancelling...")
         self.runner.cancel()
 
     # -- shutdown -----------------------------------------------------------
 
     def close(self) -> None:
         if self.runner.busy and not messagebox.askyesno(
-            "Operação em andamento",
-            "Uma operação ainda está sendo executada. Deseja sair mesmo assim?",
+            "Operation in progress",
+            "An operation is still running. Quit anyway?",
             parent=self.root,
         ):
             return
@@ -144,7 +144,7 @@ class Application:
             self.settings.geometry = self.root.winfo_geometry()
             self.settings.save()
         except tk.TclError:  # window already gone; nothing worth saving
-            logger.debug("Não foi possível ler a geometria da janela.", exc_info=True)
+            logger.debug("Could not read the window geometry.", exc_info=True)
 
         self.root.destroy()
 

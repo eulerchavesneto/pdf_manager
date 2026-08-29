@@ -18,7 +18,7 @@ from reportlab.pdfgen.canvas import Canvas
 
 def page_marker(number: int) -> str:
     """The text stamped on page ``number`` of a generated PDF."""
-    return f"PAGINA-{number:02d}"
+    return f"PAGE-{number:02d}"
 
 
 def make_pdf(path: Path, pages: int = 3, *, size=letter) -> Path:
@@ -63,7 +63,7 @@ def a4_pdf(tmp_path: Path) -> Path:
 @pytest.fixture
 def encrypted_pdf(tmp_path: Path, three_page_pdf: Path) -> tuple[Path, str]:
     """A password-protected copy of a three-page document."""
-    password = "segredo"
+    password = "s3cret"
     writer = PdfWriter()
     with three_page_pdf.open("rb") as handle:
         for page in PdfReader(handle).pages:
@@ -84,9 +84,9 @@ def outlined_pdf(tmp_path: Path) -> Path:
         for page in PdfReader(handle).pages:
             writer.add_page(page)
 
-        first = writer.add_outline_item("Capítulo 1", 0)
-        writer.add_outline_item("Seção 1.1", 2, parent=first)
-        writer.add_outline_item("Capítulo 2", 4)
+        first = writer.add_outline_item("Chapter 1", 0)
+        writer.add_outline_item("Section 1.1", 2, parent=first)
+        writer.add_outline_item("Chapter 2", 4)
 
         destination = tmp_path / "outlined.pdf"
         with destination.open("wb") as output:
@@ -96,6 +96,6 @@ def outlined_pdf(tmp_path: Path) -> Path:
 
 @pytest.fixture
 def text_file(tmp_path: Path) -> Path:
-    path = tmp_path / "amostra.txt"
-    path.write_text("primeira linha\nsegunda linha\n\nquarta linha\n", encoding="utf-8")
+    path = tmp_path / "sample.txt"
+    path.write_text("first line\nsecond line\n\nfourth line\n", encoding="utf-8")
     return path

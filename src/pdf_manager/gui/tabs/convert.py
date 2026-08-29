@@ -21,8 +21,8 @@ FORMAT_LABELS = {
 
 
 class ConvertTab(Tab):
-    title = "Converter PDF"
-    heading = "Converter PDF"
+    title = "Convert PDF"
+    heading = "Convert PDF"
 
     def build(self) -> None:
         settings = self.context.settings
@@ -33,19 +33,19 @@ class ConvertTab(Tab):
 
         PathChooser(
             self,
-            label="Arquivo PDF de Origem",
+            label="Source PDF",
             variable=self.source,
             mode="open_file",
-            dialog_title="Selecionar PDF para converter",
+            dialog_title="Select the PDF to convert",
             on_change=self._on_source_chosen,
         ).pack(fill=tk.X, pady=5)
 
-        options = ttk.LabelFrame(self, text="Opções de Conversão")
+        options = ttk.LabelFrame(self, text="Conversion options")
         options.pack(fill=tk.X, pady=5)
 
         format_row = ttk.Frame(options)
         format_row.pack(fill=tk.X, pady=4)
-        ttk.Label(format_row, text="Formato:", width=22).pack(side=tk.LEFT)
+        ttk.Label(format_row, text="Format:", width=22).pack(side=tk.LEFT)
         for fmt, label in FORMAT_LABELS.items():
             ttk.Radiobutton(
                 format_row, text=label, value=fmt.value, variable=self.output_format,
@@ -54,7 +54,7 @@ class ConvertTab(Tab):
 
         dpi_row = ttk.Frame(options)
         dpi_row.pack(fill=tk.X, pady=4)
-        ttk.Label(dpi_row, text="Resolução (DPI):", width=22).pack(side=tk.LEFT)
+        ttk.Label(dpi_row, text="Resolution (DPI):", width=22).pack(side=tk.LEFT)
         self._dpi_buttons = [
             ttk.Radiobutton(dpi_row, text=str(value), value=value, variable=self.dpi)
             for value in DPI_CHOICES
@@ -64,21 +64,21 @@ class ConvertTab(Tab):
 
         self._dpi_hint = ttk.Label(
             options,
-            text="A resolução só se aplica a JPG e PNG. DOCX e HTML exportam o texto extraído.",
+            text="Resolution applies to JPG and PNG only. DOCX and HTML export extracted text.",
             style="Hint.TLabel",
         )
         self._dpi_hint.pack(anchor=tk.W, pady=(2, 0))
 
         PathChooser(
             self,
-            label="Pasta de Saída",
+            label="Output folder",
             variable=self.output_folder,
             mode="directory",
-            dialog_title="Selecionar pasta para os arquivos convertidos",
+            dialog_title="Select the folder for converted files",
             on_change=settings.remember_output,
         ).pack(fill=tk.X, pady=5)
 
-        self.add_primary_button("Converter PDF", self.execute)
+        self.add_primary_button("Convert PDF", self.execute)
         self._sync_dpi_state()
 
     def _sync_dpi_state(self) -> None:
@@ -102,8 +102,6 @@ class ConvertTab(Tab):
             lambda reporter: convert_pdf(
                 source, folder, fmt, dpi=dpi, password=password, reporter=reporter
             ),
-            describe_success=lambda paths: (
-                f"{len(paths)} arquivo(s) gerado(s) em:\n{folder}"
-            ),
-            title="Converter PDF",
+            describe_success=lambda paths: f"{len(paths)} file(s) created in:\n{folder}",
+            title="Convert PDF",
         )

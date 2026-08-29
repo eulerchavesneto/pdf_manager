@@ -72,7 +72,7 @@ def _flatten(
 
         page_index = _resolve_page(reader, item)
         if page_index is None or not 0 <= page_index < total_pages:
-            logger.warning("Bookmark %r ignorado: página não resolvida.", str(title))
+            logger.warning("Skipping bookmark %r: its page could not be resolved.", str(title))
             continue
 
         yield Bookmark(title=str(title), page_index=page_index, level=level)
@@ -88,7 +88,7 @@ def _resolve_page(reader: PdfReader, destination: object) -> int | None:
     try:
         index = reader.get_destination_page_number(destination)  # type: ignore[arg-type]
     except Exception:  # pypdf raises many unrelated types for a bad destination
-        logger.debug("Falha ao resolver destino do bookmark.", exc_info=True)
+        logger.debug("Failed to resolve a bookmark destination.", exc_info=True)
         return None
 
     # pypdf answers -1 when the destination does not correspond to a page.

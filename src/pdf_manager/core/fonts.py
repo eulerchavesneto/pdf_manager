@@ -109,7 +109,7 @@ def _font_index() -> dict[str, Path]:
             for path in directory.rglob("*.ttf"):
                 index.setdefault(path.name.lower(), path)
         except OSError:  # unreadable directory, nothing we can do about it
-            logger.debug("Diretório de fontes ilegível: %s", directory, exc_info=True)
+            logger.debug("Unreadable font directory: %s", directory, exc_info=True)
     return index
 
 
@@ -143,7 +143,7 @@ def resolve_family(family: str) -> FontPair:
         bold = _register(bold_path, f"{family}-bold")
         return FontPair(regular=regular, bold=bold)
 
-    logger.warning("Nenhuma fonte encontrada para '%s'; usando Vera.", family)
+    logger.warning("No font found for '%s'; falling back to Vera.", family)
     return FontPair(
         regular=_register(_REPORTLAB_FONTS / "Vera.ttf", "fallback-regular"),
         bold=_register(_REPORTLAB_FONTS / "VeraBd.ttf", "fallback-bold"),

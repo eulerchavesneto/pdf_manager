@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.1.0
+
+### Changed
+
+- The application is now entirely in English. Every window title, tab, label,
+  button, hint, dialog, status message, error, and log line was translated, as
+  were the fixtures and assertions in the test suite. Default output filenames
+  follow (`Merged.pdf`, `Extracted.pdf`, `Reordered.pdf`, `WithInsertedPages.pdf`,
+  `CombinedText.pdf`), as does the naming of exported page images
+  (`<name>_page_01.jpg`) and the `lang` attribute and page headings of exported
+  HTML.
+
 ## 2.0.0
 
 A full rewrite of the internals. Every feature of 1.x is preserved; the way the

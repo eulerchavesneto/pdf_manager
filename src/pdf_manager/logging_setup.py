@@ -42,7 +42,7 @@ def configure(level: int = logging.INFO) -> Path | None:
             destination, maxBytes=MAX_BYTES, backupCount=BACKUP_COUNT, encoding="utf-8"
         )
     except OSError:
-        root.warning("Não foi possível abrir o arquivo de log em %s.", destination)
+        root.warning("Could not open the log file at %s.", destination)
         return None
 
     file_handler.setFormatter(formatter)

@@ -39,9 +39,9 @@ def merge_pdfs(
     passwords = passwords or {}
 
     if not inputs:
-        raise InvalidInputError("Adicione ao menos um arquivo PDF para juntar.")
+        raise InvalidInputError("Add at least one PDF file to merge.")
     if len(inputs) < 2 and interleave:
-        raise InvalidInputError("Intercalar exige ao menos dois arquivos.")
+        raise InvalidInputError("Interleaving requires at least two files.")
 
     destination = require_output_path(output)
     ensure_distinct(destination, inputs)
@@ -51,7 +51,7 @@ def merge_pdfs(
         # pages are pulled from their source stream on demand.
         readers = []
         for position, path in enumerate(inputs):
-            progress.report(f"Lendo {Path(path).name}", position, len(inputs))
+            progress.report(f"Reading {Path(path).name}", position, len(inputs))
             readers.append(stack.enter_context(open_pdf(path, passwords.get(str(path)))))
 
         writer = PdfWriter()
@@ -60,7 +60,7 @@ def merge_pdfs(
         else:
             _concatenate(writer, readers, inputs, progress)
 
-        progress.report("Gravando arquivo final", len(inputs), len(inputs))
+        progress.report("Writing the final file", len(inputs), len(inputs))
         write_pdf(writer, destination)
 
     return destination
@@ -68,7 +68,7 @@ def merge_pdfs(
 
 def _concatenate(writer: PdfWriter, readers, inputs: Sequence[str | Path], progress) -> None:
     for position, (reader, path) in enumerate(zip(readers, inputs, strict=True)):
-        progress.report(f"Juntando {Path(path).name}", position, len(inputs))
+        progress.report(f"Merging {Path(path).name}", position, len(inputs))
         writer.append(fileobj=reader)
 
 
@@ -77,7 +77,7 @@ def _interleave(writer: PdfWriter, readers, progress) -> None:
     deepest = max(lengths)
 
     for page_number in range(deepest):
-        progress.report(f"Intercalando página {page_number + 1}", page_number, deepest)
+        progress.report(f"Interleaving page {page_number + 1}", page_number, deepest)
         for reader, length in zip(readers, lengths, strict=True):
             if page_number < length:
                 writer.add_page(reader.pages[page_number])

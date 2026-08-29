@@ -12,10 +12,12 @@ from ...core.pages import insert_pages
 from ..widgets import PathChooser
 from .base import Tab
 
+DEFAULT_OUTPUT = "WithInsertedPages.pdf"
+
 
 class InsertTab(Tab):
-    title = "Inserir Páginas"
-    heading = "Inserir Páginas"
+    title = "Insert Pages"
+    heading = "Insert Pages"
 
     def build(self) -> None:
         settings = self.context.settings
@@ -24,63 +26,63 @@ class InsertTab(Tab):
         self.mode = tk.StringVar(value="pdf")
         self.position = tk.IntVar(value=0)
         self.blank_count = tk.IntVar(value=1)
-        self.output = tk.StringVar(value=settings.output_path("PDF_com_Paginas_Inseridas.pdf"))
+        self.output = tk.StringVar(value=settings.output_path(DEFAULT_OUTPUT))
 
         PathChooser(
             self,
-            label="PDF de Destino",
+            label="Target PDF",
             variable=self.target,
             mode="open_file",
-            dialog_title="Selecionar PDF de destino",
+            dialog_title="Select the target PDF",
             on_change=self._on_target_chosen,
         ).pack(fill=tk.X, pady=5)
 
-        source_frame = ttk.LabelFrame(self, text="Páginas a Inserir")
+        source_frame = ttk.LabelFrame(self, text="Pages to insert")
         source_frame.pack(fill=tk.X, pady=5)
 
-        ttk.Radiobutton(source_frame, text="Páginas de outro PDF", value="pdf",
+        ttk.Radiobutton(source_frame, text="Pages from another PDF", value="pdf",
                         variable=self.mode, command=self._sync_mode).pack(anchor=tk.W)
         self._source_chooser = PathChooser(
             source_frame,
-            label="PDF de Origem",
+            label="Source PDF",
             variable=self.source,
             mode="open_file",
-            dialog_title="Selecionar PDF de origem",
+            dialog_title="Select the source PDF",
             on_change=self._on_source_chosen,
         )
         self._source_chooser.pack(fill=tk.X, padx=(20, 0), pady=(0, 5))
 
-        ttk.Radiobutton(source_frame, text="Páginas em branco", value="blank",
+        ttk.Radiobutton(source_frame, text="Blank pages", value="blank",
                         variable=self.mode, command=self._sync_mode).pack(anchor=tk.W)
         blank_row = ttk.Frame(source_frame)
         blank_row.pack(fill=tk.X, padx=(20, 0), pady=(2, 5))
-        ttk.Label(blank_row, text="Quantidade:").pack(side=tk.LEFT, padx=(0, 5))
+        ttk.Label(blank_row, text="How many:").pack(side=tk.LEFT, padx=(0, 5))
         self._blank_spin = ttk.Spinbox(blank_row, from_=1, to=100, width=5,
                                        textvariable=self.blank_count, state="readonly")
         self._blank_spin.pack(side=tk.LEFT)
-        ttk.Label(blank_row, text="(o tamanho copia o da página vizinha)",
+        ttk.Label(blank_row, text="(size copied from the neighbouring page)",
                   style="Hint.TLabel").pack(side=tk.LEFT, padx=8)
 
-        position_frame = ttk.LabelFrame(self, text="Posição")
+        position_frame = ttk.LabelFrame(self, text="Position")
         position_frame.pack(fill=tk.X, pady=5)
-        ttk.Label(position_frame, text="Inserir após a página:").pack(side=tk.LEFT, padx=(0, 8))
+        ttk.Label(position_frame, text="Insert after page:").pack(side=tk.LEFT, padx=(0, 8))
         self._position_spin = ttk.Spinbox(position_frame, from_=0, to=9999, width=6,
                                           textvariable=self.position, state="readonly")
         self._position_spin.pack(side=tk.LEFT)
-        ttk.Label(position_frame, text="(0 insere no início do documento)",
+        ttk.Label(position_frame, text="(0 inserts at the start of the document)",
                   style="Hint.TLabel").pack(side=tk.LEFT, padx=10)
 
         PathChooser(
             self,
-            label="Arquivo de Saída",
+            label="Output file",
             variable=self.output,
             mode="save_file",
-            dialog_title="Salvar PDF resultante como",
-            default_name="PDF_com_Paginas_Inseridas.pdf",
+            dialog_title="Save the resulting PDF as",
+            default_name=DEFAULT_OUTPUT,
             on_change=settings.remember_output,
         ).pack(fill=tk.X, pady=5)
 
-        self.add_primary_button("Inserir Páginas", self.execute)
+        self.add_primary_button("Insert Pages", self.execute)
         self._sync_mode()
 
     def _sync_mode(self) -> None:
@@ -104,7 +106,7 @@ class InsertTab(Tab):
         self._position_spin.configure(to=total)
         if self.position.get() > total:
             self.position.set(total)
-        self.context.set_status(f"{path.name} — {total} página(s).")
+        self.context.set_status(f"{path.name} — {total} page(s).")
 
     def _on_source_chosen(self, path: Path) -> None:
         if self.unlock(path):
@@ -130,6 +132,6 @@ class InsertTab(Tab):
                 source_password=vault.get(source) if source else None,
                 reporter=reporter,
             ),
-            describe_success=lambda path: f"Páginas inseridas em:\n{path}",
-            title="Inserir Páginas",
+            describe_success=lambda path: f"Pages inserted into:\n{path}",
+            title="Insert Pages",
         )

@@ -12,30 +12,32 @@ from ...core.pages import reorder_pages
 from ..widgets import PathChooser, ReorderableList
 from .base import Tab
 
+DEFAULT_OUTPUT = "Reordered.pdf"
+
 
 class ReorderTab(Tab):
-    title = "Reorganizar PDF"
-    heading = "Reorganizar Páginas"
+    title = "Reorder Pages"
+    heading = "Reorder Pages"
 
     def build(self) -> None:
         settings = self.context.settings
         self.source = tk.StringVar()
-        self.output = tk.StringVar(value=settings.output_path("PDF_Reorganizado.pdf"))
+        self.output = tk.StringVar(value=settings.output_path(DEFAULT_OUTPUT))
 
         PathChooser(
             self,
-            label="Arquivo PDF de Origem",
+            label="Source PDF",
             variable=self.source,
             mode="open_file",
-            dialog_title="Selecionar PDF para reorganizar",
+            dialog_title="Select the PDF to reorder",
             on_change=self._on_source_chosen,
         ).pack(fill=tk.X, pady=5)
 
-        pages_frame = ttk.LabelFrame(self, text="Ordem das Páginas")
+        pages_frame = ttk.LabelFrame(self, text="Page order")
         pages_frame.pack(fill=tk.BOTH, expand=True, pady=5)
         ttk.Label(
             pages_frame,
-            text="Selecione uma página e use os botões para movê-la.",
+            text="Select a page and use the buttons to move it.",
             style="Hint.TLabel",
         ).pack(anchor=tk.W, pady=(0, 4))
 
@@ -44,24 +46,24 @@ class ReorderTab(Tab):
             allow_remove=False,
             allow_clear=False,
             extra_buttons=(
-                ("Inverter Ordem", self.reverse),
-                ("Separar Ímpares/Pares", self.deinterleave),
-                ("Restaurar Original", self.restore),
+                ("Reverse", self.reverse),
+                ("Split Odd/Even", self.deinterleave),
+                ("Restore Original", self.restore),
             ),
         )
         self.pages.pack(fill=tk.BOTH, expand=True)
 
         PathChooser(
             self,
-            label="Arquivo de Saída",
+            label="Output file",
             variable=self.output,
             mode="save_file",
-            dialog_title="Salvar PDF reorganizado como",
-            default_name="PDF_Reorganizado.pdf",
+            dialog_title="Save reordered PDF as",
+            default_name=DEFAULT_OUTPUT,
             on_change=settings.remember_output,
         ).pack(fill=tk.X, pady=5)
 
-        self.add_primary_button("Aplicar Reorganização", self.execute)
+        self.add_primary_button("Apply New Order", self.execute)
 
     # -- loading ------------------------------------------------------------
 
@@ -80,10 +82,10 @@ class ReorderTab(Tab):
             return
 
         self._apply_order(list(range(total)))
-        self.context.set_status(f"{Path(path).name} — {total} página(s) carregada(s).")
+        self.context.set_status(f"{Path(path).name} — {total} page(s) loaded.")
 
     def _apply_order(self, order: list[int]) -> None:
-        self.pages.replace([(index, f"Página {index + 1}") for index in order])
+        self.pages.replace([(index, f"Page {index + 1}") for index in order])
 
     # -- rearrangements -----------------------------------------------------
 
@@ -91,7 +93,7 @@ class ReorderTab(Tab):
         if not len(self.pages):
             return
         self._apply_order(list(reversed(self.pages.values)))
-        self.context.set_status("Ordem invertida.")
+        self.context.set_status("Order reversed.")
 
     def deinterleave(self) -> None:
         """Split the current sequence into its odd and even positions.
@@ -104,13 +106,13 @@ class ReorderTab(Tab):
             return
         current = self.pages.values
         self._apply_order(current[0::2] + current[1::2])
-        self.context.set_status("Páginas separadas: posições ímpares, depois pares.")
+        self.context.set_status("Pages split: odd positions first, then even.")
 
     def restore(self) -> None:
         if not len(self.pages):
             return
         self._apply_order(sorted(self.pages.values))
-        self.context.set_status("Ordem original restaurada.")
+        self.context.set_status("Original order restored.")
 
     # -- run ----------------------------------------------------------------
 
@@ -124,6 +126,6 @@ class ReorderTab(Tab):
             lambda reporter: reorder_pages(
                 source, output, order, password=password, reporter=reporter
             ),
-            describe_success=lambda path: f"{len(order)} páginas gravadas em:\n{path}",
-            title="Reorganizar PDF",
+            describe_success=lambda path: f"{len(order)} pages written to:\n{path}",
+            title="Reorder Pages",
         )

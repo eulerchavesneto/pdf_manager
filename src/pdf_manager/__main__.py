@@ -42,17 +42,17 @@ def _installation_message(missing: list[str]) -> str:
     packages = " ".join(missing)
     return textwrap.dedent(
         f"""\
-        Faltam dependências para executar o Gerenciador de PDFs:
+        PDF Manager cannot start because these dependencies are missing:
 
             {", ".join(missing)}
 
-        Instale-as no ambiente virtual do projeto:
+        Install them in the project's virtual environment:
 
             python -m venv .venv
             source .venv/bin/activate      (Windows: .venv\\Scripts\\activate)
             pip install {packages}
 
-        Ou, de uma vez:
+        Or all at once:
 
             pip install -r requirements.txt
         """
@@ -75,7 +75,7 @@ def report_missing(missing: list[str]) -> None:
     root = tk.Tk()
     root.withdraw()
     try:
-        messagebox.showerror("Dependências ausentes", message)
+        messagebox.showerror("Missing dependencies", message)
     finally:
         root.destroy()
 
@@ -83,27 +83,27 @@ def report_missing(missing: list[str]) -> None:
 def main() -> int:
     """Start the application. Returns the process exit code."""
     destination = logging_setup.configure()
-    logger.info("Gerenciador de PDFs %s iniciando (log: %s).", __version__, destination)
+    logger.info("PDF Manager %s starting (log: %s).", __version__, destination)
 
     missing = missing_dependencies()
     if missing:
-        logger.error("Dependências ausentes: %s", ", ".join(missing))
+        logger.error("Missing dependencies: %s", ", ".join(missing))
         report_missing(missing)
         return 1
 
     try:
         from .gui import run
     except ImportError:
-        logger.exception("Falha ao carregar a interface gráfica.")
+        logger.exception("Failed to load the graphical interface.")
         print(
-            "Não foi possível carregar a interface gráfica. Verifique se o Python "
-            "foi instalado com suporte a Tk (tkinter).",
+            "Could not load the graphical interface. Check that Python was "
+            "installed with Tk support (tkinter).",
             file=sys.stderr,
         )
         return 1
 
     run()
-    logger.info("Encerrado.")
+    logger.info("Shut down.")
     return 0
 
 

@@ -32,8 +32,8 @@ class EncryptedPdfError(PdfManagerError):
     def __init__(self, path: Path, *, wrong_password: bool = False) -> None:
         self.path = Path(path)
         self.wrong_password = wrong_password
-        detail = "senha incorreta" if wrong_password else "protegido por senha"
-        super().__init__(f"O arquivo '{self.path.name}' está {detail}.")
+        detail = "the password is incorrect" if wrong_password else "it is password protected"
+        super().__init__(f"Cannot open '{self.path.name}' because {detail}.")
 
 
 class SamePathError(PdfManagerError):
@@ -42,8 +42,8 @@ class SamePathError(PdfManagerError):
     def __init__(self, path: Path) -> None:
         self.path = Path(path)
         super().__init__(
-            f"O arquivo de saída '{self.path.name}' também está sendo usado como "
-            f"entrada. Escolha um destino diferente para não sobrescrever o original."
+            f"'{self.path.name}' is both an input and the destination. Choose a "
+            f"different destination so the original is not overwritten."
         )
 
 
@@ -51,4 +51,4 @@ class OperationCancelled(PdfManagerError):
     """The caller asked, through a cancel token, to stop early."""
 
     def __init__(self) -> None:
-        super().__init__("Operação cancelada.")
+        super().__init__("Operation cancelled.")

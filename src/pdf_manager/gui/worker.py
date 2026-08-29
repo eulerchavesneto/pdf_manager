@@ -153,7 +153,7 @@ class TaskRunner:
                 else:
                     self._deliver_failure(message.error)
             except Exception:
-                logger.exception("Falha ao processar o resultado da operação.")
+                logger.exception("Failed to deliver the operation result.")
 
         if finished:
             self._polling = False
@@ -163,12 +163,12 @@ class TaskRunner:
 
     def _deliver_failure(self, error: BaseException) -> None:
         if isinstance(error, OperationCancelled):
-            logger.info("Operação cancelada pelo usuário.")
+            logger.info("Operation cancelled by the user.")
         elif isinstance(error, PdfManagerError):
             # Anticipated and already carrying a user-facing message.
-            logger.info("Operação recusada: %s", error)
+            logger.info("Operation refused: %s", error)
         else:
-            logger.exception("Erro inesperado durante a operação.", exc_info=error)
+            logger.exception("Unexpected error during the operation.", exc_info=error)
         self._on_failure(error)
 
     def _notify_state(self, running: bool) -> None:

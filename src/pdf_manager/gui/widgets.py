@@ -15,17 +15,17 @@ from typing import Any, ClassVar, Literal
 
 PathMode = Literal["open_file", "save_file", "directory"]
 
-PDF_FILETYPES = [("Arquivos PDF", "*.pdf"), ("Todos os arquivos", "*.*")]
-TXT_FILETYPES = [("Arquivos de Texto", "*.txt"), ("Todos os arquivos", "*.*")]
+PDF_FILETYPES = [("PDF files", "*.pdf"), ("All files", "*.*")]
+TXT_FILETYPES = [("Text files", "*.txt"), ("All files", "*.*")]
 
 
 class PathChooser(ttk.LabelFrame):
     """A labelled entry plus a browse button, bound to a :class:`tk.StringVar`."""
 
     _BUTTON_TEXT: ClassVar[dict[PathMode, str]] = {
-        "open_file": "Selecionar Arquivo...",
-        "save_file": "Salvar Como...",
-        "directory": "Selecionar Pasta...",
+        "open_file": "Choose File...",
+        "save_file": "Save As...",
+        "directory": "Choose Folder...",
     }
 
     def __init__(
@@ -115,15 +115,15 @@ class ReorderableList(ttk.Frame):
 
         controls = ttk.Frame(self)
         controls.pack(fill=tk.X)
-        ttk.Button(controls, text="↑ Mover para Cima", command=lambda: self.move(-1)).pack(
+        ttk.Button(controls, text="↑ Move Up", command=lambda: self.move(-1)).pack(
             side=tk.LEFT, padx=2)
-        ttk.Button(controls, text="↓ Mover para Baixo", command=lambda: self.move(1)).pack(
+        ttk.Button(controls, text="↓ Move Down", command=lambda: self.move(1)).pack(
             side=tk.LEFT, padx=2)
         if allow_remove:
-            ttk.Button(controls, text="Remover", command=self.remove_selected).pack(
+            ttk.Button(controls, text="Remove", command=self.remove_selected).pack(
                 side=tk.LEFT, padx=2)
         if allow_clear:
-            ttk.Button(controls, text="Limpar Tudo", command=self.clear).pack(
+            ttk.Button(controls, text="Clear All", command=self.clear).pack(
                 side=tk.LEFT, padx=2)
         for text, command in extra_buttons:
             ttk.Button(controls, text=text, command=command).pack(side=tk.LEFT, padx=2)

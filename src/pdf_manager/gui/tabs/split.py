@@ -25,12 +25,12 @@ class SplitDefinitionDialog(simpledialog.Dialog):
         super().__init__(parent, title)
 
     def body(self, master: tk.Misc) -> tk.Widget:
-        ttk.Label(master, text="Nome do arquivo (sem .pdf):").grid(
+        ttk.Label(master, text="File name (without .pdf):").grid(
             row=0, column=0, sticky=tk.W, padx=5, pady=(5, 2))
         self._name = ttk.Entry(master, width=46)
         self._name.grid(row=1, column=0, sticky=tk.EW, padx=5, pady=(0, 8))
 
-        ttk.Label(master, text="Intervalo de páginas (ex: 1-10, 15):").grid(
+        ttk.Label(master, text="Page range (e.g. 1-10, 15):").grid(
             row=2, column=0, sticky=tk.W, padx=5, pady=(0, 2))
         self._pages = ttk.Entry(master, width=46)
         self._pages.grid(row=3, column=0, sticky=tk.EW, padx=5, pady=(0, 5))
@@ -44,11 +44,11 @@ class SplitDefinitionDialog(simpledialog.Dialog):
     def validate(self) -> bool:
         if not self._name.get().strip():
             messagebox.showwarning(
-                "Campo obrigatório", "Informe o nome do arquivo.", parent=self)
+                "Required field", "Enter the file name.", parent=self)
             return False
         if not self._pages.get().strip():
             messagebox.showwarning(
-                "Campo obrigatório", "Informe o intervalo de páginas.", parent=self)
+                "Required field", "Enter the page range.", parent=self)
             return False
         return True
 
@@ -59,16 +59,16 @@ class SplitDefinitionDialog(simpledialog.Dialog):
             # The original silently rewrote the name; saying so avoids the user
             # hunting for a file that was never created under the name they typed.
             messagebox.showinfo(
-                "Nome ajustado",
-                f"O nome foi ajustado para ser válido como arquivo:\n\n{safe}",
+                "Name adjusted",
+                f"The name was adjusted to be valid as a file name:\n\n{safe}",
                 parent=self.master,
             )
         self.result = SplitDefinition(name=safe, pages=self._pages.get().strip())
 
 
 class SplitTab(Tab):
-    title = "Dividir PDF"
-    heading = "Dividir PDF em Vários Arquivos"
+    title = "Split PDF"
+    heading = "Split PDF into Several Files"
 
     def build(self) -> None:
         settings = self.context.settings
@@ -79,21 +79,21 @@ class SplitTab(Tab):
 
         PathChooser(
             self,
-            label="Arquivo PDF de Origem",
+            label="Source PDF",
             variable=self.source,
             mode="open_file",
-            dialog_title="Selecionar PDF para dividir",
+            dialog_title="Select the PDF to split",
             on_change=self._on_source_chosen,
         ).pack(fill=tk.X, pady=5)
 
-        table_frame = ttk.LabelFrame(self, text="Definições de Divisão")
+        table_frame = ttk.LabelFrame(self, text="Split definitions")
         table_frame.pack(fill=tk.BOTH, expand=True, pady=5)
 
         self.tree = ttk.Treeview(
             table_frame, columns=("name", "pages"), show="headings", height=8,
             selectmode="browse")
-        self.tree.heading("name", text="Nome do Arquivo de Saída")
-        self.tree.heading("pages", text="Intervalo de Páginas")
+        self.tree.heading("name", text="Output file name")
+        self.tree.heading("pages", text="Page range")
         self.tree.column("name", width=420, anchor=tk.W)
         self.tree.column("pages", width=170, anchor=tk.W)
         self.tree.bind("<Double-1>", lambda _event: self.edit_definition())
@@ -105,20 +105,20 @@ class SplitTab(Tab):
 
         controls = ttk.Frame(self)
         controls.pack(fill=tk.X, pady=5)
-        ttk.Button(controls, text="Adicionar...", command=self.add_definition).pack(
+        ttk.Button(controls, text="Add...", command=self.add_definition).pack(
             side=tk.LEFT, padx=2)
-        ttk.Button(controls, text="Editar...", command=self.edit_definition).pack(
+        ttk.Button(controls, text="Edit...", command=self.edit_definition).pack(
             side=tk.LEFT, padx=2)
-        ttk.Button(controls, text="Remover", command=self.remove_definition).pack(
+        ttk.Button(controls, text="Remove", command=self.remove_definition).pack(
             side=tk.LEFT, padx=2)
-        ttk.Button(controls, text="Limpar Tudo", command=self.clear_definitions).pack(
+        ttk.Button(controls, text="Clear All", command=self.clear_definitions).pack(
             side=tk.LEFT, padx=2)
 
-        import_frame = ttk.LabelFrame(self, text="Importar do Sumário (bookmarks)")
+        import_frame = ttk.LabelFrame(self, text="Import from outline (bookmarks)")
         import_frame.pack(fill=tk.X, pady=5)
-        ttk.Button(import_frame, text="Importar", command=self.import_outline).pack(
+        ttk.Button(import_frame, text="Import", command=self.import_outline).pack(
             side=tk.LEFT, padx=(0, 10))
-        ttk.Label(import_frame, text="Até o nível (0 = todos):").pack(side=tk.LEFT)
+        ttk.Label(import_frame, text="Up to level (0 = all):").pack(side=tk.LEFT)
         ttk.Spinbox(
             import_frame, from_=0, to=10, width=4, textvariable=self.import_level,
             state="readonly",
@@ -126,14 +126,14 @@ class SplitTab(Tab):
 
         PathChooser(
             self,
-            label="Pasta de Saída",
+            label="Output folder",
             variable=self.output_folder,
             mode="directory",
-            dialog_title="Selecionar pasta para os arquivos divididos",
+            dialog_title="Select the folder for the split files",
             on_change=settings.remember_output,
         ).pack(fill=tk.X, pady=5)
 
-        self.add_primary_button("Dividir PDF", self.execute)
+        self.add_primary_button("Split PDF", self.execute)
 
     # -- source -------------------------------------------------------------
 
@@ -159,10 +159,10 @@ class SplitTab(Tab):
         self.tree.delete(*self.tree.get_children())
         for definition in self.definitions:
             self.tree.insert("", tk.END, values=(definition.name, definition.pages))
-        self.context.set_status(f"{len(self.definitions)} divisão(ões) definida(s).")
+        self.context.set_status(f"{len(self.definitions)} split(s) defined.")
 
     def add_definition(self) -> None:
-        dialog = SplitDefinitionDialog(self.context.root, "Adicionar Divisão")
+        dialog = SplitDefinitionDialog(self.context.root, "Add Split")
         if dialog.result is not None:
             self.definitions.append(dialog.result)
             self._refresh()
@@ -170,12 +170,12 @@ class SplitTab(Tab):
     def edit_definition(self) -> None:
         index = self._selected_index()
         if index is None:
-            messagebox.showinfo("Nenhuma seleção", "Selecione uma divisão para editar.",
+            messagebox.showinfo("Nothing selected", "Select a split to edit.",
                                 parent=self.context.root)
             return
 
         dialog = SplitDefinitionDialog(
-            self.context.root, "Editar Divisão", self.definitions[index])
+            self.context.root, "Edit Split", self.definitions[index])
         if dialog.result is not None:
             self.definitions[index] = dialog.result
             self._refresh()
@@ -183,7 +183,7 @@ class SplitTab(Tab):
     def remove_definition(self) -> None:
         index = self._selected_index()
         if index is None:
-            messagebox.showinfo("Nenhuma seleção", "Selecione uma divisão para remover.",
+            messagebox.showinfo("Nothing selected", "Select a split to remove.",
                                 parent=self.context.root)
             return
         del self.definitions[index]
@@ -198,8 +198,8 @@ class SplitTab(Tab):
 
     def _confirm_discard(self) -> bool:
         return messagebox.askyesno(
-            "Descartar definições",
-            f"Isso apaga as {len(self.definitions)} divisão(ões) da lista. Continuar?",
+            "Discard definitions",
+            f"This clears the {len(self.definitions)} split(s) in the list. Continue?",
             parent=self.context.root,
         )
 
@@ -208,7 +208,7 @@ class SplitTab(Tab):
     def import_outline(self) -> None:
         source = self.source.get()
         if not source:
-            messagebox.showinfo("Selecione um PDF", "Escolha primeiro o arquivo de origem.",
+            messagebox.showinfo("Select a PDF", "Choose the source file first.",
                                 parent=self.context.root)
             return
 
@@ -221,7 +221,7 @@ class SplitTab(Tab):
         password = self.context.passwords.get(source)
 
         def operation(reporter):
-            reporter.report("Lendo sumário", 0, 1)
+            reporter.report("Reading the outline", 0, 1)
             with open_pdf(source, password) as reader:
                 bookmarks = read_outline(reader, max_level=level)
                 return outline_to_splits(bookmarks, len(reader.pages))
@@ -234,14 +234,14 @@ class SplitTab(Tab):
             operation,
             on_result=apply,
             describe_success=lambda definitions: (
-                f"{len(definitions)} divisão(ões) importada(s) do sumário."
+                f"{len(definitions)} split(s) imported from the outline."
                 if definitions
                 else (
-                    "Este PDF não tem bookmarks utilizáveis para o nível escolhido.\n\n"
-                    "Tente o nível 0 (todos) ou defina os intervalos manualmente."
+                    "This PDF has no usable bookmarks at the chosen level.\n\n"
+                    "Try level 0 (all), or define the ranges by hand."
                 )
             ),
-            title="Importar do Sumário",
+            title="Import from Outline",
         )
 
     # -- run ----------------------------------------------------------------
@@ -257,7 +257,7 @@ class SplitTab(Tab):
                 source, folder, definitions, password=password, reporter=reporter
             ),
             describe_success=lambda paths: (
-                f"{len(paths)} arquivo(s) criado(s) em:\n{folder}"
+                f"{len(paths)} file(s) created in:\n{folder}"
             ),
-            title="Dividir PDF",
+            title="Split PDF",
         )

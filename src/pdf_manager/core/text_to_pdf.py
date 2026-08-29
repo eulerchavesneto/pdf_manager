@@ -51,7 +51,7 @@ class TextStyle:
             return PAGE_SIZES[self.page_size]
         except KeyError as exc:
             raise InvalidInputError(
-                f"Tamanho de página desconhecido: '{self.page_size}'."
+                f"Unknown page size: '{self.page_size}'."
             ) from exc
 
 
@@ -61,7 +61,7 @@ def read_text_lines(path: str | Path) -> list[str]:
     Tabs are expanded here because a PDF font has no glyph for U+0009 and would
     otherwise render the tab as a missing-character marker.
     """
-    resolved = require_existing_file(path, description="arquivo de texto")
+    resolved = require_existing_file(path, description="text file")
 
     for encoding in _ENCODINGS:
         try:
@@ -69,10 +69,10 @@ def read_text_lines(path: str | Path) -> list[str]:
         except UnicodeDecodeError:
             continue
         except OSError as exc:
-            raise InvalidInputError(f"Não foi possível ler '{resolved.name}': {exc}") from exc
+            raise InvalidInputError(f"Could not read '{resolved.name}': {exc}") from exc
         return [line.expandtabs(TAB_WIDTH) for line in content.splitlines()]
 
-    raise InvalidInputError(f"Não foi possível decodificar '{resolved.name}'.")
+    raise InvalidInputError(f"Could not decode '{resolved.name}'.")
 
 
 def text_files_to_pdfs(
@@ -88,14 +88,14 @@ def text_files_to_pdfs(
     folder = require_directory(output_folder)
 
     if not inputs:
-        raise InvalidInputError("Adicione ao menos um arquivo TXT.")
+        raise InvalidInputError("Add at least one TXT file.")
 
     written: list[Path] = []
     reserved: set[Path] = set()
 
     for position, source in enumerate(inputs):
         name = Path(source).name
-        progress.report(f"Convertendo {name}", position, len(inputs))
+        progress.report(f"Converting {name}", position, len(inputs))
 
         stem = sanitize_filename(Path(source).stem)
         destination = unique_path(folder, stem, ".pdf", taken=reserved)
@@ -124,7 +124,7 @@ def text_files_to_single_pdf(
     style = style or TextStyle()
 
     if not inputs:
-        raise InvalidInputError("Adicione ao menos um arquivo TXT.")
+        raise InvalidInputError("Add at least one TXT file.")
 
     destination = require_output_path(output)
     ensure_distinct(destination, inputs)
@@ -132,8 +132,8 @@ def text_files_to_single_pdf(
     sections: list[tuple[str | None, list[str]]] = []
     for position, source in enumerate(inputs):
         name = Path(source).name
-        progress.report(f"Lendo {name}", position, len(inputs))
-        sections.append((f"Arquivo: {name}", read_text_lines(source)))
+        progress.report(f"Reading {name}", position, len(inputs))
+        sections.append((f"File: {name}", read_text_lines(source)))
 
     _render(sections, destination, style, progress)
     return destination
@@ -154,7 +154,7 @@ def _render(
         for position, (heading, lines) in enumerate(sections):
             if position > 0:
                 canvas.showPage()
-            progress.report("Compondo páginas", position, len(sections))
+            progress.report("Composing pages", position, len(sections))
             _draw_section(canvas, heading, lines, page_size, style, fonts)
         canvas.save()
 
