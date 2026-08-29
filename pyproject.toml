@@ -1,0 +1,66 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pdf-manager"
+version = "2.0.0"
+description = "Offline desktop toolkit for merging, splitting, reordering and converting PDF files."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{ name = "Euler Chaves Neto" }]
+keywords = ["pdf", "tkinter", "desktop", "merge", "split", "convert"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: X11 Applications",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Utilities",
+]
+
+dependencies = [
+    "pypdf>=5.1,<7",
+    "PyMuPDF>=1.24.3,<2",
+    "python-docx>=1.1,<2",
+    "reportlab>=4.0,<6",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.6"]
+
+[project.urls]
+Homepage = "https://github.com/eulerchavesneto/pdf_manager"
+Issues = "https://github.com/eulerchavesneto/pdf_manager/issues"
+
+[project.gui-scripts]
+pdf-manager = "pdf_manager.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+filterwarnings = [
+    "error",
+    # PyMuPDF's SWIG bindings emit these on import under Python 3.13+; they come
+    # from the C extension and there is nothing to fix on our side.
+    "default:builtin type .* has no __module__ attribute:DeprecationWarning",
+]
+
+[tool.ruff]
+line-length = 96
+src = ["src", "tests"]
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF", "BLE"]
+# Broad excepts are flagged by default and silenced case by case with `noqa`,
+# each carrying the reason it is deliberate.
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E501"]
