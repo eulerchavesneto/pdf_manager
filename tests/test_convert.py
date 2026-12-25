@@ -90,9 +90,10 @@ class TestHtml:
     def test_escapes_a_title_containing_markup(self, tmp_path):
         from conftest import make_pdf
 
-        source = make_pdf(tmp_path / "a<b>c.pdf", pages=1)
+        # "&" needs escaping too and, unlike "<" and ">", is a legal filename on Windows.
+        source = make_pdf(tmp_path / "a&b.pdf", pages=1)
         html = convert_pdf(source, tmp_path / "out", "html")[0].read_text(encoding="utf-8")
-        assert "<title>a&lt;b&gt;c</title>" in html
+        assert "<title>a&amp;b</title>" in html
 
     def test_declares_utf8(self, three_page_pdf, tmp_path):
         html = convert_pdf(three_page_pdf, tmp_path / "out", "html")[0].read_text(
